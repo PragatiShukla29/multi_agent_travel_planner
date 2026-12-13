@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multi-Agent Travel Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero-header">
+      <div class="hero-content">
+        <div class="badge-row">
+          <span class="pill-badge">LangChain + Gemini 2.5 Flash</span>
+          <span class="pill-badge pill-secondary" id="api-status-badge">Checking API status...</span>
+        </div>
+        <h1>Multi-Agent Travel Planner</h1>
+        <p class="hero-subtitle">
+          Three specialized AI agents collaborate in real time—researching local culture,
+          optimizing your budget against flight &amp; stay quotes, and crafting a weather-aware itinerary.
+        </p>
+      </div>
+
+      <div class="quick-weather-card">
+        <div class="quick-weather-title">Live Destination Weather Check</div>
+        <div class="quick-weather-form">
+          <input
+            type="text"
+            id="weather-lookup-input"
+            placeholder="Check any city (e.g., Tokyo)"
+            aria-label="City for quick weather check"
+          />
+          <button type="button" id="weather-lookup-btn" class="btn-secondary">Check</button>
+        </div>
+        <div id="quick-weather-result" class="quick-weather-result muted">
+          Powered by Open-Meteo (no API key required)
+        </div>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <section class="card form-card" aria-labelledby="form-heading">
+        <div class="card-header">
+          <h2 id="form-heading">Plan Your Trip</h2>
+          <p>Enter your route, dates, budget, and travel style.</p>
+        </div>
+
+        <form id="trip-form" class="trip-form">
+          <div class="form-row two-col">
+            <div class="field">
+              <label for="origin">Origin City</label>
+              <input type="text" id="origin" name="origin" value="Mumbai" placeholder="e.g., Mumbai" required />
+            </div>
+            <div class="field">
+              <label for="destination">Destination City</label>
+              <input type="text" id="destination" name="destination" value="Jaipur" placeholder="e.g., Jaipur, Tokyo" required />
+            </div>
+          </div>
+
+          <div class="form-row three-col">
+            <div class="field">
+              <label for="start_date">Start Date</label>
+              <input type="date" id="start_date" name="start_date" required />
+            </div>
+            <div class="field">
+              <label for="days">Duration (Days)</label>
+              <input type="number" id="days" name="days" min="1" max="14" value="4" required />
+            </div>
+            <div class="field">
+              <label for="travelers">Travelers</label>
+              <input type="number" id="travelers" name="travelers" min="1" max="20" value="2" required />
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="field">
+              <label for="budget">Total Budget</label>
+              <input type="number" id="budget" name="budget" min="100" step="50" value="45000" required />
+            </div>
+            <div class="field">
+              <label for="currency">Currency</label>
+              <select id="currency" name="currency">
+                <option value="INR" selected>INR (₹)</option>
+                <option value="USD">USD ($)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="interests-input">Travel Interests</label>
+            <div class="interest-chips" id="interest-chips">
+              <button type="button" class="chip active" data-interest="Culture & Heritage">Culture &amp; Heritage</button>
+              <button type="button" class="chip active" data-interest="Local Food">Local Food</button>
+              <button type="button" class="chip" data-interest="Adventure">Adventure</button>
+              <button type="button" class="chip active" data-interest="Hidden Gems">Hidden Gems</button>
+              <button type="button" class="chip" data-interest="Nature & Views">Nature &amp; Views</button>
+              <button type="button" class="chip" data-interest="Shopping & Markets">Shopping &amp; Markets</button>
+            </div>
+            <input
+              type="text"
+              id="interests-input"
+              name="interests"
+              value="Culture & Heritage, Local Food, Hidden Gems"
+              placeholder="Comma-separated interests"
+              required
+            />
+          </div>
+
+          <button type="submit" id="plan-submit-btn" class="btn-primary">
+            <span class="btn-label">Generate Multi-Agent Trip Plan</span>
+          </button>
+        </form>
+      </section>
+
+      <section id="progress-section" class="card progress-card hidden" aria-live="polite">
+        <div class="progress-header">
+          <div>
+            <h2>Agent Pipeline Progress</h2>
+            <p id="progress-status-text">Initializing collaborative agents...</p>
+          </div>
+          <span class="spinner" aria-hidden="true"></span>
+        </div>
+
+        <div class="pipeline-steps">
+          <div class="pipeline-step" data-step="fetching_data">
+            <div class="step-dot">1</div>
+            <div class="step-info">
+              <strong>Live Data Sync</strong>
+              <span>Weather, flights &amp; hotels</span>
+            </div>
+          </div>
+          <div class="pipeline-connector"></div>
+          <div class="pipeline-step" data-step="researching">
+            <div class="step-dot">2</div>
+            <div class="step-info">
+              <strong>Researching</strong>
+              <span>Attractions &amp; local tips</span>
+            </div>
+          </div>
+          <div class="pipeline-connector"></div>
+          <div class="pipeline-step" data-step="budgeting">
+            <div class="step-dot">3</div>
+            <div class="step-info">
+              <strong>Budgeting</strong>
+              <span>Smart category split</span>
+            </div>
+          </div>
+          <div class="pipeline-connector"></div>
+          <div class="pipeline-step" data-step="building_itinerary">
+            <div class="step-dot">4</div>
+            <div class="step-info">
+              <strong>Building Itinerary</strong>
+              <span>Day-by-day schedule</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="error-banner" class="error-banner hidden" role="alert"></div>
+
+      <section id="results-container" class="results-container hidden">
+        <div class="card summary-strip" id="summary-strip"></div>
+
+        <div class="two-col-dashboard">
+          <section class="card" id="weather-card"></section>
+          <section class="card" id="budget-card"></section>
+        </div>
+
+        <div class="two-col-dashboard">
+          <section class="card" id="flights-card"></section>
+          <section class="card" id="hotels-card"></section>
+        </div>
+
+        <section class="card" id="research-card"></section>
+        <section class="card" id="itinerary-card"></section>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
